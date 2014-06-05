@@ -81,7 +81,7 @@ class BinarySearchTreeBenchmarkTest extends FunSuite with Matchers with Generato
     }
 
 
-    val profileRange = 1 to 10
+    val profileRange = 1 to 6
 
     for (size <- profileRange) {
       ms.clear
