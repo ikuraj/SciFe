@@ -26,7 +26,7 @@ class RedBlackTreeBenchmarkVerify
   extends StructuresBenchmark[MemberDependFinite[(Int, Range, Set[Boolean], Int), Tree]]
   with java.io.Serializable with HasLogger {
 
-  fixtureRun("verify", "SciFe", 5, "RBTree")
+  fixtureRun("verify", "SciFe", 15, "RBTree")
   
   type EnumType = MemberDependFinite[(Int, Range, Set[Boolean], Int), Tree]
 
