@@ -22,6 +22,7 @@ import org.scalameter.api._
 import scala.language.postfixOps
 import scala.language.existentials
 
+// runs executable invariant
 class RedBlackTreeBenchmarkVerify
   extends StructuresBenchmark[MemberDependFinite[(Int, Range, Set[Boolean], Int), Tree]]
   with java.io.Serializable with HasLogger {
@@ -120,9 +121,6 @@ class RedBlackTreeBenchmarkVerify
             (p: (((Int, Int), Boolean), (Tree, Tree))) => {
               val (((leftSize, currRoot), rootColor), (leftTree, rightTree)) = p
 
-              assert(!(size >= 2 && leftSize == 0 && size - leftSize - 1 == 0))
-              assert(!(size >= 2 && leftTree == Leaf && rightTree == Leaf))
-              assert(!(leftSize > 0 && leftTree == Leaf), "leftSize=%d, leftTree=Leaf".format(leftSize))
               Node(rootColor, leftTree, currRoot, rightTree)
             }
 
