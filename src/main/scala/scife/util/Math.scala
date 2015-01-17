@@ -15,6 +15,9 @@ object Math {
   def log2(x: Double): Double = scala.math.log(x) / lnOf2
 
   object Binomial {
+    
+    import org.apache.commons.math3.util.CombinatoricsUtils.{ binomialCoefficient => bc }
+        
     def main(args: Array[String]): Unit = {
       val n = 5
       val k = 3
@@ -22,9 +25,20 @@ object Math {
       println("The Binomial Coefficient of %d and %d equals %d.".format(n, k, result))
     }
 
-    def binomialCoefficient(n: Int, k: Int): Int =
-      ( (BigInt(n - k + 1) to n).product /
-      (BigInt(1) to k).product).intValue
+    def binomialCoefficient(n: Int, k: Int): Int = {
+      require(n > 0 && k > 0, s"n=$n and k=$k")
+      if (n <= 10 && k <= 10) cachedBinomials(n)(k) 
+      else bc(n, k).toInt
+//      ( (BigInt(n - k + 1) to n).product / (BigInt(1) to k).product).intValue
+    }
+      
+    val cachedBinomials = {
+      // 0 row/column not used
+      val arr = Array.ofDim[Int](11, 11)
+      for (i <- 1 to 10; j <- 1 to i)
+        arr(i)(j) = ( bc(i, j).toInt )
+      arr
+    }
   }
 
   object Catalan {

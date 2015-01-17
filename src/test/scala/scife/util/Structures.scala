@@ -1,5 +1,7 @@
 package scife.util
 
+import Math._
+
 import org.scalatest._
 import org.scalatest.prop._
 import org.scalacheck.Gen
@@ -8,7 +10,7 @@ import scala.language.implicitConversions
 import scala.language.postfixOps
 
 object Structures {
-
+  
   implicit def flatten1[A, B, C](t: ((A, B), C)): (A, B, C) = (t._1._1, t._1._2, t._2)
   implicit def flatten2[A, B, C](t: (A, (B, C))): (A, B, C) = (t._1, t._2._1, t._2._2)
   implicit def flatten3[A, B, C, D](t: ((A, B), (C, D))): (A, B, C, D) = (t._1._1, t._1._2, t._2._1, t._2._2)
