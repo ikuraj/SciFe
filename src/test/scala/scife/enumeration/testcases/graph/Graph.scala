@@ -1,87 +1,82 @@
-package fgl
+package scife.enumeration
+package testcases
+package graph
 
 object Graph {
   type Node = Int
-  type Adj[+B] = List[(B, Node)]
-  type Context[+A, +B] = (Adj[B], Node, A, Adj[B])
+  type Adj = List[Node]
+  type Context = (Adj, Node, Adj)
 
   object Graph {
-    def empty[A, B]: Graph[A, B] =
-      Empty: Graph[A, B]
+    def empty: Graph =
+      Empty: Graph
   }
+  
+  def &:(context: Context, graph: Graph): Graph =
+    new &:(context, graph)
 
-  sealed trait Graph[+A, +B] {
-    def &:[AA >: A, BB >: B](context: Context[AA, BB]): Graph[AA, BB] =
+  sealed trait Graph {
+    def &:(context: Context): Graph =
       new &:(context, this)
 
     /** Abstract methods start */
     def isEmpty: Boolean
 
-    def ufold[C](z: C)(op: (Context[A, B], C) => C): C
+    def ufold[C](z: C)(op: (Context, C) => C): C
+    
+    def size: Int
     /** Abstract methods end */
 
     /** TODO */
-    def contextMatch(v: Node): (Option[Context[A, B]], Graph[A, B]) = ???
+    def contextMatch(v: Node): (Option[Context], Graph) = ???
 
-    def deg(v: Node): Int =
-      contextMatch(v) match {
-        case (Some((p, _, _, s)), _) => p.size + s.size
-        case _ => throw new Exception(s"Node $v not found in graph.")
-      }
+    def gmap[C, D](func: Context => Context): Graph =
+      ufold(Graph.empty)((context, acc) => func(context) &: acc)
 
-    def del(v: Node): Graph[A, B] =
-      contextMatch(v) match {
-        case (Some(_), g) => g
-        case _ => throw new Exception(s"Node $v not found in graph.")
-      }
-
-    def gmap[C, D](func: Context[A, B] => Context[C, D]): Graph[C, D] =
-      ufold(Graph.empty[C, D])((context, acc) => func(context) &: acc)
-
-    def grev: Graph[A, B] =
+    def grev: Graph =
       gmap {
-        case (p, v, l, s) => (s, v, l, p)
-      }
-
-    def gsuc(v: Node): List[Node] =
-      contextMatch(v) match {
-        case (Some((_, _, _, s)), g) => s.map(_._2)
-        case _ => throw new Exception(s"Node $v not found in graph.")
+        case (p, v, s) => (s, v, p)
       }
 
     def nodes: List[Node] =
       ufold(List.empty[Node]) {
-        case ((_, v, _, _), acc) => v :: acc
+        case ((_, v, _), acc) => v :: acc
       }
 
-    def undir: Graph[A, B] =
+    def undir: Graph =
       gmap {
-        case (p, v, l, s) =>
+        case (p, v, s) =>
           val ps = (p ++ s).distinct
-          (ps, v, l, ps)
+          (ps, v, ps)
       }
   }
 
-  case object Empty extends Graph[Nothing, Nothing] {
+  case object Empty extends Graph {
     override def isEmpty: Boolean =
       true
+      
+    override def size = 0
 
-    override def ufold[C](z: C)(op: (Context[Nothing, Nothing], C) => C): C =
+    override def ufold[C](z: C)(op: (Context, C) => C): C =
       z
   }
 
-  case class &:[+A, +B](context: Context[A, B], graph: Graph[A, B]) extends Graph[A, B] {
+  case class &:(context: Context, graph: Graph) extends Graph {
     override def isEmpty: Boolean =
       false
+      
+    def size = this.ufold(0) {
+      case (_, acc) => 1 + acc
+    }
 
-    override def ufold[C](z: C)(op: (Context[A, B], C) => C): C =
+    override def ufold[C](z: C)(op: (Context, C) => C): C =
       op(context, graph.ufold(z)(op))
   }
 
   def main(args: Array[String]) {
-    val graph = (List(("left", 2), ("up", 3)), 1, 'a', List(("right", 2))) &:
-      (Nil, 2, 'b', List(("down", 3))) &:
-      (Nil, 3, 'c', Nil) &:
+    val graph = (List(2, 3), 1, List(2)) &:
+      (Nil, 2, List(3)) &:
+      (Nil, 3, Nil) &:
       Empty
 
     println(graph)
@@ -96,6 +91,5 @@ object Graph {
 
     println("=================================")
 
-    println(graph.gsuc(2))
   }
 }
